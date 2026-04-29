@@ -868,7 +868,7 @@ h1.hero-title {
   <div class="nav-right">
     <div id="navAuthArea">
       <!-- 로그인 상태에 따라 JS가 채워줌 -->
-      <a class="nav-signup" href="signup.html" id="navSignupBtn" style="visibility:hidden;">회원가입 · 로그인</a>
+      <a class="nav-signup" href="./signup.html" id="navSignupBtn" style="visibility:hidden;">회원가입 · 로그인</a>
     </div>
     <div class="nav-badge"><div class="bdot"></div>무료 1회 진단</div>
   </div>
@@ -1250,14 +1250,14 @@ h1.hero-title {
           <input type="checkbox" id="chkTerms" onchange="onConsentChange()">
           <span class="consent-label">[필수] 서비스 이용약관 동의</span>
         </label>
-        <a class="consent-view" href="terms.html" target="_blank">보기</a>
+        <a class="consent-view" href="./terms.html" target="_blank">보기</a>
       </div>
       <div class="consent-row">
         <label class="consent-item">
           <input type="checkbox" id="chkPrivacy" onchange="onConsentChange()">
           <span class="consent-label">[필수] 개인정보 수집·이용 동의</span>
         </label>
-        <a class="consent-view" href="privacy.html" target="_blank">보기</a>
+        <a class="consent-view" href="./privacy.html" target="_blank">보기</a>
       </div>
       <div class="consent-row">
         <label class="consent-item">
@@ -1826,7 +1826,7 @@ onAuthStateChanged(auth, function(user) {
       '<button onclick="window._signOut()" style="font-family:var(--font);font-size:13px;color:var(--text-muted);background:none;border:1.5px solid var(--border);padding:7px 14px;border-radius:100px;cursor:pointer;">로그아웃</button>';
     window._signOut = function(){ signOut(auth).then(function(){ location.reload(); }); };
   } else {
-    area.innerHTML = '<a class="nav-signup" href="signup.html">회원가입 · 로그인</a>';
+    area.innerHTML = '<a class="nav-signup" href="./signup.html">회원가입 · 로그인</a>';
   }
 });
 </script>

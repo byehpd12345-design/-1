@@ -99,7 +99,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 48px
 
 <!-- NAV -->
 <nav>
-  <a class="nav-logo" href="index.html">새로고침<span>.</span></a>
+  <a class="nav-logo" href="./index.html">새로고침<span>.</span></a>
   <button class="nav-back" onclick="history.back()">← 돌아가기</button>
 </nav>
 
@@ -151,14 +151,14 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:0 48px
           <input type="checkbox" id="chkTerms" onchange="checkSignupBtn()">
           <span class="consent-label">[필수] 서비스 이용약관 동의</span>
         </label>
-        <a class="consent-view" href="terms.html" target="_blank">보기</a>
+        <a class="consent-view" href="./terms.html" target="_blank">보기</a>
       </div>
       <div class="consent-row">
         <label class="consent-item">
           <input type="checkbox" id="chkPrivacy" onchange="checkSignupBtn()">
           <span class="consent-label">[필수] 개인정보 수집·이용 동의</span>
         </label>
-        <a class="consent-view" href="privacy.html" target="_blank">보기</a>
+        <a class="consent-view" href="./privacy.html" target="_blank">보기</a>
       </div>
       <div class="consent-row">
         <label class="consent-item">
@@ -228,7 +228,7 @@ const db   = getFirestore(app);
 /* 이미 로그인된 경우 바로 홈으로 */
 onAuthStateChanged(auth, function(user) {
   if (user) {
-    window.location.href = 'index.html';
+    window.location.href = './index.html';
   }
 });
 
@@ -316,7 +316,7 @@ window.doSignup = async function() {
 
     /* Auth 상태가 완전히 반영된 후 이동 */
     setTimeout(function() {
-      window.location.href = 'index.html';
+      window.location.href = './index.html';
     }, 1800);
 
   } catch(err) {
@@ -342,7 +342,7 @@ window.doLogin = async function() {
     showMsg('loginMsg', 'success', '✓ 로그인됐어요! 홈으로 이동합니다...');
     hideLoading();
     setTimeout(function() {
-      window.location.href = 'index.html';
+      window.location.href = './index.html';
     }, 800);
   } catch(err) {
     hideLoading();
