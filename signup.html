@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회원가입 — 새로고침</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#002C5F;--navy-mid:#004080;--navy-light:#C8D9EE;--navy-xlight:#EFF4FB;
+  --yellow:#FFB800;--yellow-light:#FFF8E6;--yellow-bdr:#FFCF4D;
+  --bg:#F8F9FA;--surface:#FFFFFF;--border:#DDE3EC;--border-mid:#BEC9D8;
+  --text-head:#001429;--text-body:#1A2B3E;--text-sub:#435B73;--text-muted:#7A90A8;
+  --green:#157A54;--green-bg:#EAF6F1;--green-bdr:#A8D9C6;
+  --red:#C0392B;--red-bg:#FEF0EE;--red-bdr:#F5B8B1;
+  --sh-sm:0 1px 4px rgba(0,44,95,.07),0 2px 10px rgba(0,44,95,.05);
+  --sh-md:0 4px 18px rgba(0,44,95,.11),0 1px 4px rgba(0,44,95,.06);
+  --r-md:14px;--r-lg:20px;--r-xl:28px;
+  --font:'Noto Sans KR',-apple-system,sans-serif;--ease:.18s cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text-body);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:68px;background:rgba(255,255,255,.97);border-bottom:1.5px solid var(--border);box-shadow:0 1px 6px rgba(0,44,95,.06);}
+.nav-logo{font-size:20px;font-weight:900;letter-spacing:-.8px;color:var(--navy);text-decoration:none;}
+.nav-logo span{color:var(--yellow);}
+.nav-back{font-family:var(--font);font-size:14px;color:var(--text-muted);background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.nav-back:hover{color:var(--navy);}
+
+/* WRAP */
+.page-wrap{max-width:440px;margin:60px auto;padding:0 24px 80px;}
+
+/* TABS */
+.tab-row{display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:5px;margin-bottom:32px;box-shadow:var(--sh-sm);}
+.tab-btn{flex:1;padding:11px;font-family:var(--font);font-size:15px;font-weight:600;border:none;background:none;border-radius:var(--r-md);cursor:pointer;color:var(--text-muted);transition:var(--ease);}
+.tab-btn.active{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(0,44,95,.18);}
+
+/* CARD */
+.auth-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-xl);padding:36px 32px;box-shadow:var(--sh-md);}
+.auth-title{font-size:22px;font-weight:900;color:var(--text-head);letter-spacing:-1px;margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.6;}
+
+/* FIELD */
+.field-label{font-size:13px;font-weight:700;color:var(--text-body);margin-bottom:7px;display:block;}
+.field-input{width:100%;padding:14px 16px;background:var(--surface);border:2px solid var(--border);border-radius:var(--r-md);color:var(--text-body);font-family:var(--font);font-size:15px;outline:none;transition:border-color var(--ease);margin-bottom:16px;box-shadow:var(--sh-sm);}
+.field-input:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(0,44,95,.09);}
+.field-input.err{border-color:var(--red);}
+
+/* BUTTONS */
+.btn-full{width:100%;padding:16px;background:var(--navy);color:#fff;font-family:var(--font);font-size:16px;font-weight:700;border:none;border-radius:var(--r-md);cursor:pointer;transition:var(--ease);margin-top:4px;box-shadow:0 4px 14px rgba(0,44,95,.22);}
+.btn-full:hover:not(:disabled){background:var(--navy-mid);}
+.btn-full:disabled{background:var(--border);color:var(--text-muted);cursor:not-allowed;box-shadow:none;}
+
+/* ERROR / SUCCESS */
+.msg-box{font-size:13px;padding:11px 14px;border-radius:var(--r-md);margin-bottom:14px;display:none;line-height:1.65;}
+.msg-box.error{background:var(--red-bg);border:1px solid var(--red-bdr);color:var(--red);}
+.msg-box.success{background:var(--green-bg);border:1px solid var(--green-bdr);color:var(--green);}
+
+/* PASSWORD STRENGTH */
+.pw-strength{height:4px;border-radius:100px;background:var(--border);margin:-10px 0 16px;overflow:hidden;}
+.pw-strength-fill{height:100%;border-radius:100px;width:0%;transition:width .3s,background .3s;}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-txt{font-size:12px;color:var(--text-muted);}
+
+/* TERMS MINI */
+.terms-mini{font-size:12px;color:var(--text-muted);text-align:center;margin-top:16px;line-height:1.7;}
+.terms-mini a{color:var(--navy);text-decoration:underline;text-underline-offset:2px;}
+
+/* CONSENT */
+.consent-box{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-md);padding:14px 16px;margin-bottom:18px;}
+.consent-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;}
+.consent-item{display:flex;align-items:center;gap:9px;cursor:pointer;flex:1;}
+.consent-item input[type="checkbox"]{width:17px;height:17px;accent-color:var(--navy);cursor:pointer;flex-shrink:0;}
+.consent-label{font-size:14px;color:var(--text-body);line-height:1.4;}
+.consent-all{font-weight:700;color:var(--text-head);}
+.consent-view{font-size:12px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-left:8px;flex-shrink:0;}
+.consent-divider{height:1px;background:var(--border);margin:4px 0;}
+
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:16px;}
+.loading-overlay.active{display:flex;}
+.spinner{width:40px;height:40px;border:4px solid var(--navy-light);border-top-color:var(--navy);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:15px;font-weight:600;color:var(--navy);}
+
+@media(max-width:480px){
+  nav{padding:0 20px;}
+  .auth-card{padding:28px 20px;}
+  .page-wrap{margin:40px auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">새로고침<span>.</span></a>
+  <button class="nav-back" onclick="history.back()">← 돌아가기</button>
+</nav>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-txt" id="loadingTxt">처리 중이에요...</div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- 탭 -->
+  <div class="tab-row">
+    <button class="tab-btn active" id="tabSignup" onclick="switchTab('signup')">회원가입</button>
+    <button class="tab-btn" id="tabLogin" onclick="switchTab('login')">로그인</button>
+  </div>
+
+  <!-- 회원가입 카드 -->
+  <div class="auth-card" id="cardSignup">
+    <div class="auth-title">처음 오셨나요? 👋</div>
+    <div class="auth-sub">이메일과 비밀번호로 간단하게 가입하세요.</div>
+
+    <div class="msg-box" id="signupMsg"></div>
+
+    <label class="field-label">이름 (실명)</label>
+    <input class="field-input" id="suName" type="text" placeholder="홍길동" oninput="checkSignupBtn()">
+
+    <label class="field-label">이메일</label>
+    <input class="field-input" id="suEmail" type="email" placeholder="example@email.com" oninput="checkSignupBtn()">
+
+    <label class="field-label">비밀번호</label>
+    <input class="field-input" id="suPw" type="password" placeholder="8자 이상 입력해주세요" oninput="onPwInput()">
+    <div class="pw-strength"><div class="pw-strength-fill" id="pwFill"></div></div>
+
+    <label class="field-label">비밀번호 확인</label>
+    <input class="field-input" id="suPwCk" type="password" placeholder="비밀번호를 다시 입력해주세요" oninput="checkSignupBtn()">
+
+    <!-- 동의 체크박스 -->
+    <div class="consent-box">
+      <div class="consent-row">
+        <label class="consent-item">
+          <input type="checkbox" id="chkAll" onchange="toggleAll(this)">
+          <span class="consent-label consent-all">전체 동의</span>
+        </label>
+      </div>
+      <div class="consent-divider"></div>
+      <div class="consent-row">
+        <label class="consent-item">
+          <input type="checkbox" id="chkTerms" onchange="checkSignupBtn()">
+          <span class="consent-label">[필수] 서비스 이용약관 동의</span>
+        </label>
+        <a class="consent-view" href="terms.html" target="_blank">보기</a>
+      </div>
+      <div class="consent-row">
+        <label class="consent-item">
+          <input type="checkbox" id="chkPrivacy" onchange="checkSignupBtn()">
+          <span class="consent-label">[필수] 개인정보 수집·이용 동의</span>
+        </label>
+        <a class="consent-view" href="privacy.html" target="_blank">보기</a>
+      </div>
+      <div class="consent-row">
+        <label class="consent-item">
+          <input type="checkbox" id="chkMarketing" onchange="checkSignupBtn()">
+          <span class="consent-label">[선택] 마케팅 정보 수신 동의</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn-full" id="btnSignup" disabled onclick="doSignup()">가입하기</button>
+
+    <div class="terms-mini">
+      가입 시 위 약관에 동의하는 것으로 간주됩니다.
+    </div>
+  </div>
+
+  <!-- 로그인 카드 -->
+  <div class="auth-card" id="cardLogin" style="display:none;">
+    <div class="auth-title">다시 오셨군요! 👋</div>
+    <div class="auth-sub">이메일과 비밀번호로 로그인하세요.</div>
+
+    <div class="msg-box" id="loginMsg"></div>
+
+    <label class="field-label">이메일</label>
+    <input class="field-input" id="liEmail" type="email" placeholder="example@email.com" oninput="checkLoginBtn()" onkeydown="if(event.key==='Enter')doLogin()">
+
+    <label class="field-label">비밀번호</label>
+    <input class="field-input" id="liPw" type="password" placeholder="비밀번호" oninput="checkLoginBtn()" onkeydown="if(event.key==='Enter')doLogin()">
+
+    <button class="btn-full" id="btnLogin" disabled onclick="doLogin()">로그인</button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-txt">비밀번호를 잊으셨나요?</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <button class="btn-full" style="background:var(--navy-xlight);color:var(--navy);box-shadow:none;border:1.5px solid var(--navy-light);" onclick="doResetPw()">
+      비밀번호 재설정 이메일 받기
+    </button>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         sendPasswordResetEmail, updateProfile, onAuthStateChanged }
+                            from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, setDoc }
+                            from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+/* ★ Firebase Config */
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyApBMvE_ZUuVJYIRcnybk_O9ffKvgtVaGk",
+  authDomain:        "reset-resume.firebaseapp.com",
+  projectId:         "reset-resume",
+  storageBucket:     "reset-resume.firebasestorage.app",
+  messagingSenderId: "470505539679",
+  appId:             "1:470505539679:web:6fdd9d693179bc9e0273ea"
+};
+
+const app  = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+/* 이미 로그인된 경우 바로 홈으로 */
+onAuthStateChanged(auth, function(user) {
+  if (user) {
+    window.location.href = 'index.html';
+  }
+});
+
+/* ── 탭 전환 ── */
+window.switchTab = function(tab) {
+  var isSignup = tab === 'signup';
+  document.getElementById('tabSignup').className = 'tab-btn' + (isSignup ? ' active' : '');
+  document.getElementById('tabLogin').className  = 'tab-btn' + (!isSignup ? ' active' : '');
+  document.getElementById('cardSignup').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('cardLogin').style.display  = !isSignup ? 'block' : 'none';
+  clearMsgs();
+};
+
+/* ── 비밀번호 강도 ── */
+window.onPwInput = function() {
+  var pw   = document.getElementById('suPw').value;
+  var fill = document.getElementById('pwFill');
+  var pct  = 0;
+  var color = '#C0392B';
+  if (pw.length >= 6)  { pct = 40; color = '#E5A500'; }
+  if (pw.length >= 8)  { pct = 70; color = '#FFB800'; }
+  if (pw.length >= 10 && /[A-Z]/.test(pw)) { pct = 100; color = '#157A54'; }
+  else if (pw.length >= 8) { pct = 70; }
+  fill.style.width = pct + '%';
+  fill.style.background = color;
+  checkSignupBtn();
+};
+
+window.toggleAll = function(el) {
+  document.getElementById('chkTerms').checked     = el.checked;
+  document.getElementById('chkPrivacy').checked   = el.checked;
+  document.getElementById('chkMarketing').checked = el.checked;
+  checkSignupBtn();
+};
+
+/* ── 버튼 활성화 ── */
+window.checkSignupBtn = function() {
+  var name    = document.getElementById('suName').value.trim();
+  var email   = document.getElementById('suEmail').value.trim();
+  var pw      = document.getElementById('suPw').value;
+  var pwck    = document.getElementById('suPwCk').value;
+  var terms   = document.getElementById('chkTerms').checked;
+  var privacy = document.getElementById('chkPrivacy').checked;
+  /* 전체동의 체크박스 동기화 */
+  var marketing = document.getElementById('chkMarketing').checked;
+  document.getElementById('chkAll').checked = (terms && privacy && marketing);
+  var ok = name.length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+           && pw.length >= 8 && pw === pwck && terms && privacy;
+  document.getElementById('btnSignup').disabled = !ok;
+};
+
+window.checkLoginBtn = function() {
+  var email = document.getElementById('liEmail').value.trim();
+  var pw    = document.getElementById('liPw').value;
+  document.getElementById('btnLogin').disabled = !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && pw.length >= 6);
+};
+
+/* ── 회원가입 ── */
+window.doSignup = async function() {
+  var name  = document.getElementById('suName').value.trim();
+  var email = document.getElementById('suEmail').value.trim();
+  var pw    = document.getElementById('suPw').value;
+
+  showLoading('가입 처리 중이에요...');
+  clearMsgs();
+
+  try {
+    /* Firebase Auth 계정 생성 */
+    var cred = await createUserWithEmailAndPassword(auth, email, pw);
+
+    /* 이름 등록 */
+    await updateProfile(cred.user, { displayName: name });
+
+    /* Firestore에 회원 정보 저장 */
+    await setDoc(doc(db, 'members', cred.user.uid), {
+      이름:       name,
+      이메일:     email,
+      가입일:     new Date().toISOString(),
+      결제내역:   [],
+      마케팅동의: document.getElementById('chkMarketing').checked
+    });
+
+    showMsg('signupMsg', 'success', '🎉 가입 완료! 홈으로 이동합니다...');
+    hideLoading();
+
+    setTimeout(function() {
+      window.location.href = 'index.html';
+    }, 1200);
+
+  } catch(err) {
+    hideLoading();
+    var msg = '오류가 발생했어요. 다시 시도해주세요.';
+    if (err.code === 'auth/email-already-in-use') msg = '이미 가입된 이메일이에요. 로그인해주세요.';
+    if (err.code === 'auth/weak-password')        msg = '비밀번호가 너무 짧아요. 6자 이상 입력해주세요.';
+    if (err.code === 'auth/invalid-email')        msg = '올바른 이메일 형식이 아니에요.';
+    showMsg('signupMsg', 'error', msg);
+  }
+};
+
+/* ── 로그인 ── */
+window.doLogin = async function() {
+  var email = document.getElementById('liEmail').value.trim();
+  var pw    = document.getElementById('liPw').value;
+
+  showLoading('로그인 중이에요...');
+  clearMsgs();
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    showMsg('loginMsg', 'success', '✓ 로그인됐어요! 홈으로 이동합니다...');
+    hideLoading();
+    setTimeout(function() {
+      window.location.href = 'index.html';
+    }, 800);
+  } catch(err) {
+    hideLoading();
+    var msg = '이메일 또는 비밀번호를 확인해주세요.';
+    if (err.code === 'auth/user-not-found')  msg = '가입되지 않은 이메일이에요.';
+    if (err.code === 'auth/wrong-password')  msg = '비밀번호가 올바르지 않아요.';
+    if (err.code === 'auth/too-many-requests') msg = '로그인 시도가 너무 많아요. 잠시 후 다시 시도해주세요.';
+    showMsg('loginMsg', 'error', msg);
+  }
+};
+
+/* ── 비밀번호 재설정 ── */
+window.doResetPw = async function() {
+  var email = document.getElementById('liEmail').value.trim();
+  if (!email) {
+    showMsg('loginMsg', 'error', '이메일을 먼저 입력해주세요.');
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMsg('loginMsg', 'success', '✓ 재설정 이메일을 발송했어요. 메일함을 확인해주세요.');
+  } catch(err) {
+    showMsg('loginMsg', 'error', '이메일 발송에 실패했어요. 이메일을 확인해주세요.');
+  }
+};
+
+/* ── 유틸 ── */
+function showLoading(txt) {
+  document.getElementById('loadingTxt').textContent = txt || '처리 중이에요...';
+  document.getElementById('loadingOverlay').classList.add('active');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('active');
+}
+function showMsg(id, type, msg) {
+  var el = document.getElementById(id);
+  el.className = 'msg-box ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearMsgs() {
+  ['signupMsg','loginMsg'].forEach(function(id) {
+    var el = document.getElementById(id);
+    el.style.display = 'none';
+    el.textContent = '';
+  });
+}
+</script>
+</body>
+</html>

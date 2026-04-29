@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>새로고침 — 관리자 대시보드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#002C5F;--navy-light:#EFF4FB;--yellow:#FFB800;
+  --bg:#F8F9FA;--surface:#fff;--border:#DDE3EC;
+  --text:#1A2B3E;--muted:#7A90A8;--sub:#435B73;
+  --green:#157A54;--green-bg:#EAF6F1;--green-bdr:#A8D9C6;
+  --red:#C0392B;--red-bg:#FEF0EE;
+  --font:'Noto Sans KR',-apple-system,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* NAV */
+.admin-nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,.15);}
+.admin-logo{font-size:18px;font-weight:900;color:#fff;letter-spacing:-.5px;}
+.admin-logo span{color:var(--yellow);}
+.admin-user{font-size:13px;color:rgba(255,255,255,.6);}
+.btn-logout{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-family:var(--font);font-size:13px;padding:7px 16px;border-radius:8px;cursor:pointer;}
+.btn-logout:hover{background:rgba(255,255,255,.2);}
+
+/* LOGIN */
+.login-wrap{max-width:400px;margin:80px auto;padding:0 24px;}
+.login-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:40px 36px;box-shadow:0 4px 20px rgba(0,44,95,.08);}
+.login-title{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:6px;letter-spacing:-.5px;}
+.login-sub{font-size:14px;color:var(--muted);margin-bottom:28px;}
+.field-label{font-size:13px;font-weight:700;color:var(--text);margin-bottom:7px;display:block;}
+.field-input{width:100%;padding:13px 16px;background:var(--surface);border:2px solid var(--border);border-radius:12px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;margin-bottom:14px;transition:border-color .2s;}
+.field-input:focus{border-color:var(--navy);}
+.btn-login{width:100%;padding:15px;background:var(--navy);color:#fff;font-family:var(--font);font-size:15px;font-weight:700;border:none;border-radius:12px;cursor:pointer;margin-top:4px;}
+.btn-login:hover{background:#004080;}
+.login-error{color:var(--red);font-size:13px;margin-top:10px;text-align:center;display:none;}
+
+/* DASHBOARD */
+.dashboard{padding:36px 40px;max-width:1100px;margin:0 auto;}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.dash-title{font-size:24px;font-weight:900;color:var(--navy);letter-spacing:-.8px;}
+.btn-refresh{background:var(--surface);border:1.5px solid var(--border);color:var(--sub);font-family:var(--font);font-size:13px;font-weight:600;padding:8px 18px;border-radius:10px;cursor:pointer;}
+.btn-refresh:hover{border-color:var(--navy);color:var(--navy);}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:20px 22px;box-shadow:0 1px 4px rgba(0,44,95,.06);}
+.stat-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;margin-bottom:10px;}
+.stat-value{font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-1px;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,44,95,.06);}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border);}
+.table-heading{font-size:16px;font-weight:800;color:var(--text);}
+.filter-row{display:flex;gap:10px;}
+.filter-btn{font-family:var(--font);font-size:12px;font-weight:600;padding:6px 14px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);color:var(--sub);cursor:pointer;}
+.filter-btn.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:12px 20px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;border-bottom:1.5px solid var(--border);background:var(--bg);}
+td{padding:15px 20px;font-size:14px;color:var(--text);border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--navy-light);}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;}
+.badge.paid{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bdr);}
+.badge.pending{background:#FFF8E6;color:#7A5A00;border:1px solid #FFCF4D;}
+.loading{text-align:center;padding:48px;color:var(--muted);font-size:14px;}
+.empty{text-align:center;padding:60px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:12px;}
+.empty-text{font-size:15px;}
+</style>
+</head>
+<body>
+
+<div class="admin-nav">
+  <div class="admin-logo">새로고침<span>.</span> 관리자</div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="admin-user" id="adminEmail"></div>
+    <button class="btn-logout" onclick="handleLogout()">로그아웃</button>
+  </div>
+</div>
+
+<!-- 로그인 화면 -->
+<div id="loginSection">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-title">관리자 로그인</div>
+      <div class="login-sub">새로고침 운영자 전용 페이지예요.</div>
+      <label class="field-label">이메일</label>
+      <input class="field-input" id="adminEmailInput" type="email" placeholder="관리자 이메일" onkeydown="if(event.key==='Enter')doLogin()">
+      <label class="field-label">비밀번호</label>
+      <input class="field-input" id="adminPwInput" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-login" onclick="doLogin()">로그인</button>
+      <div class="login-error" id="loginError">이메일 또는 비밀번호가 올바르지 않아요.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 대시보드 -->
+<div id="dashSection" style="display:none;">
+  <div class="dashboard">
+    <div class="dash-header">
+      <div class="dash-title">접수 현황</div>
+      <button class="btn-refresh" onclick="loadUsers()">새로고침 ↻</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">총 접수</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-sub">누적 전체</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">결제 완료</div>
+        <div class="stat-value" id="statPaid" style="color:var(--green);">—</div>
+        <div class="stat-sub">웰컴패스 구매</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">무료 진단</div>
+        <div class="stat-value" id="statPending">—</div>
+        <div class="stat-sub">결제 미완료</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">오늘 접수</div>
+        <div class="stat-value" id="statToday" style="color:var(--navy);">—</div>
+        <div class="stat-sub">금일 기준</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-heading">접수 목록</div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="filterUsers('all', this)">전체</button>
+          <button class="filter-btn" onclick="filterUsers('paid', this)">결제 완료</button>
+          <button class="filter-btn" onclick="filterUsers('pending', this)">미결제</button>
+        </div>
+      </div>
+      <div id="tableBody">
+        <div class="loading">데이터 불러오는 중...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp }     from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+                              from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, collection, getDocs, orderBy, query }
+                              from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+/* ============================================================
+   ★★★ Firebase 설정 — index.html 과 동일하게 입력하세요 ★★★
+   ============================================================ */
+var FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyApBMvE_ZUuVJYIRcnybk_O9ffKvgtVaGk",
+  authDomain:        "reset-resume.firebaseapp.com",
+  projectId:         "reset-resume",
+  storageBucket:     "reset-resume.firebasestorage.app",
+  messagingSenderId: "470505539679",
+  appId:             "1:470505539679:web:6fdd9d693179bc9e0273ea"
+};
+/* ============================================================ */
+
+var app  = initializeApp(FIREBASE_CONFIG);
+var auth = getAuth(app);
+var db   = getFirestore(app);
+
+var allUsers = [];
+
+/* 로그인 상태 감지 */
+onAuthStateChanged(auth, function(user) {
+  if (user) {
+    document.getElementById('loginSection').style.display  = 'none';
+    document.getElementById('dashSection').style.display   = 'block';
+    document.getElementById('adminEmail').textContent      = user.email;
+    loadUsers();
+  } else {
+    document.getElementById('loginSection').style.display  = 'block';
+    document.getElementById('dashSection').style.display   = 'none';
+  }
+});
+
+/* 로그인 */
+window.doLogin = function() {
+  var email = document.getElementById('adminEmailInput').value.trim();
+  var pw    = document.getElementById('adminPwInput').value;
+  document.getElementById('loginError').style.display = 'none';
+
+  signInWithEmailAndPassword(auth, email, pw)
+    .catch(function(err) {
+      document.getElementById('loginError').style.display = 'block';
+      console.warn('로그인 실패:', err.code);
+    });
+};
+
+/* 로그아웃 */
+window.handleLogout = function() {
+  signOut(auth);
+};
+
+/* 데이터 로드 */
+window.loadUsers = async function() {
+  document.getElementById('tableBody').innerHTML = '<div class="loading">데이터 불러오는 중...</div>';
+
+  try {
+    var q    = query(collection(db, 'users'), orderBy('접수시간', 'desc'));
+    var snap = await getDocs(q);
+    allUsers = [];
+    snap.forEach(function(d) { allUsers.push({ id: d.id, ...d.data() }); });
+    renderTable(allUsers);
+    updateStats(allUsers);
+  } catch(e) {
+    document.getElementById('tableBody').innerHTML =
+      '<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">데이터를 불러올 수 없어요.<br>Firebase 설정을 확인해주세요.</div></div>';
+    console.warn('Firestore 오류:', e);
+  }
+};
+
+/* 통계 업데이트 */
+function updateStats(users) {
+  var paid    = users.filter(function(u){ return u['결제상태'] === 'paid'; }).length;
+  var pending = users.filter(function(u){ return u['결제상태'] !== 'paid'; }).length;
+  var today   = users.filter(function(u){
+    if (!u['접수시간']) return false;
+    return new Date(u['접수시간']).toDateString() === new Date().toDateString();
+  }).length;
+
+  document.getElementById('statTotal').textContent   = users.length;
+  document.getElementById('statPaid').textContent    = paid;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statToday').textContent   = today;
+}
+
+/* 테이블 렌더 */
+function renderTable(users) {
+  if (!users.length) {
+    document.getElementById('tableBody').innerHTML =
+      '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">아직 접수 내역이 없어요.</div></div>';
+    return;
+  }
+
+  var rows = users.map(function(u) {
+    var date = u['접수시간'] ? new Date(u['접수시간']).toLocaleString('ko-KR') : '—';
+    var badge = u['결제상태'] === 'paid'
+      ? '<span class="badge paid">결제 완료</span>'
+      : '<span class="badge pending">무료 진단</span>';
+    return '<tr>' +
+      '<td>' + (u['이름'] || '—') + '</td>' +
+      '<td>' + (u['이메일'] || '—') + '</td>' +
+      '<td>' + (u['연락처'] || '—') + '</td>' +
+      '<td>' + (u['직무'] || '—') + '</td>' +
+      '<td>' + (u['연차'] || '—') + '</td>' +
+      '<td>' + (u['문서종류'] || '—') + '</td>' +
+      '<td>' + badge + '</td>' +
+      '<td style="color:var(--muted);font-size:12px;">' + date + '</td>' +
+      '</tr>';
+  }).join('');
+
+  document.getElementById('tableBody').innerHTML =
+    '<table>' +
+    '<thead><tr>' +
+    '<th>이름</th><th>이메일</th><th>연락처</th><th>직무</th><th>연차</th><th>문서</th><th>결제</th><th>접수시간</th>' +
+    '</tr></thead>' +
+    '<tbody>' + rows + '</tbody>' +
+    '</table>';
+}
+
+/* 필터 */
+window.filterUsers = function(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  if (type === 'all')     renderTable(allUsers);
+  if (type === 'paid')    renderTable(allUsers.filter(function(u){ return u['결제상태'] === 'paid'; }));
+  if (type === 'pending') renderTable(allUsers.filter(function(u){ return u['결제상태'] !== 'paid'; }));
+};
+</script>
+</body>
+</html>
