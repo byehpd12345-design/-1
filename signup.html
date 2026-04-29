@@ -311,12 +311,13 @@ window.doSignup = async function() {
       마케팅동의: document.getElementById('chkMarketing').checked
     });
 
-    showMsg('signupMsg', 'success', '🎉 가입 완료! 홈으로 이동합니다...');
+    showMsg('signupMsg', 'success', '🎉 가입 완료! 잠시 후 이동합니다...');
     hideLoading();
 
+    /* Auth 상태가 완전히 반영된 후 이동 */
     setTimeout(function() {
       window.location.href = 'index.html';
-    }, 1200);
+    }, 1800);
 
   } catch(err) {
     hideLoading();
